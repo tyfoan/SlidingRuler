@@ -25,6 +25,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **SteppingWheelConfig**: Legacy configuration for backward compatibility
 - Project documentation structure
 
+### Changed
+- **SteppingWheel haptics**: one selection click per step while the finger counts the steps out. A quick drag and
+  inertia are silent; both used to ask for a click on every step, 54 in a row after one flick
+
 ### Fixed
 - Visual jump when releasing slow drag on SteppingWheel (using Transaction to disable implicit animations)
 - **Race condition at drag start**: Fixed stale value capture when wheel position drifts during video playback
