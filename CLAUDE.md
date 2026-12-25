@@ -36,7 +36,7 @@ This package provides two SwiftUI controls for numeric value input, targeting iO
 **SteppingWheel.swift** - Discrete stepping control for frame-accurate selection. Key differences from SlidingRuler:
 - Values snap to discrete steps (no fractions)
 - Finite range required
-- Haptic feedback on each step crossing
+- One haptic click per step while the finger moves slowly; none in a quick drag or during inertia
 - Simpler state machine: idle, dragging, decelerating
 - Inertia lands on discrete steps
 

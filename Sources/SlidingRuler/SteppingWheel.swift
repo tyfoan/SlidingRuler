@@ -266,6 +266,7 @@ public struct SteppingWheel<V>: View where V: BinaryFloatingPoint, V.Stride: Bin
     @State private var animationTimer: VSynchedTimer?
     @State private var velocity: CGFloat = 0
     @State private var isEditingSessionActive = false
+    @State private var haptics = WheelHaptics()
 
     // MARK: - Computed
 
@@ -540,6 +541,7 @@ public struct SteppingWheel<V>: View where V: BinaryFloatingPoint, V.Stride: Bin
         state = .idle
         dragOffset = 0
         velocity = 0
+        haptics.prepare()
     }
 
     private func handleTouchEnded() {
@@ -662,7 +664,7 @@ public struct SteppingWheel<V>: View where V: BinaryFloatingPoint, V.Stride: Bin
         let clampedIndex = max(0, min(currentStepCount - 1, newStepIndex))
 
         if clampedIndex != previousStepIndex {
-            tickHaptic()
+            haptics.step(velocity: gesture.velocity, spacing: style.tickSpacing)
             previousStepIndex = clampedIndex
         }
 
@@ -900,7 +902,6 @@ public struct SteppingWheel<V>: View where V: BinaryFloatingPoint, V.Stride: Bin
             }
 
             if currentIndex != self.previousStepIndex {
-                self.tickHaptic()
                 self.previousStepIndex = currentIndex
 
                 if self.value != finalValue {
@@ -969,12 +970,24 @@ public struct SteppingWheel<V>: View where V: BinaryFloatingPoint, V.Stride: Bin
             onStep?(clampedSnapped)
         }
     }
+}
 
-    // MARK: - Haptics
+// MARK: - Haptics
 
-    private func tickHaptic() {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred(intensity: 0.5)
+/// One click for each step while the finger counts them out. A quick drag passes a step every few
+/// milliseconds: clicks that close together blur into a buzz, so it stays silent, and so does inertia.
+/// The generator lives as long as the wheel, because a new one starts cold and clicks late.
+@MainActor
+private final class WheelHaptics {
+    private static let mostStepsPerSecond: CGFloat = 14
+    private lazy var generator = UISelectionFeedbackGenerator()
+
+    func prepare() { generator.prepare() }
+
+    func step(velocity: CGFloat, spacing: CGFloat) {
+        guard abs(velocity) <= spacing * Self.mostStepsPerSecond else { return }
+        generator.selectionChanged()
+        generator.prepare()
     }
 }
 
